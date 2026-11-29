@@ -1037,7 +1037,7 @@ const LocalDB=(()=>{let idb,mem={songs:new Map(),setlists:new Map(),config:new M
   async function seed(){try{let r;for(const f of ['cancionero-completo.json','songs.json']){try{r=await fetch(f,{cache:'no-cache'});if(r.ok)break}catch(e){}r=null}if(!r||!r.ok)return;const j=await r.json();const v=Date.parse(j.exported)||j.version||1,prev=(await getMeta('seedv'))||0;if(v<=prev)return;
       const del=new Set((await getMeta('deleted'))||[]);
       for(const x of j.songs||[]){if(!x||!x.id||del.has(x.id))continue;const cur=mem.songs.get(x.id);if(cur&&!cur._seed)continue;const d={...x,_seed:true};delete d.id;mem.songs.set(x.id,d);await put('songs',x.id,d)}
-      if(!mem.setlists.size&&Array.isArray(j.setlists))for(const st of j.setlists){if(!st||!st.name)continue;const id=(st.id||String(st.name).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-'))+'-'+Math.random().toString(36).slice(2,6);const d={name:st.name,date:st.date||'',songIds:(st.songIds||[]).filter(i=>mem.songs.has(i)),meta:st.meta||{},updatedAt:Date.now()};mem.setlists.set(id,d);await put('setlists',id,d)}
+      if(Array.isArray(j.setlists))for(const st of j.setlists){if(!st||!st.name||!st.id)continue;const id=st.id;if(del.has('set:'+id))continue;const cur=mem.setlists.get(id);if(cur&&!cur._seed)continue;const d={name:st.name,date:st.date||'',songIds:(st.songIds||[]).filter(i=>mem.songs.has(i)),meta:st.meta||{},updatedAt:Date.now(),_seed:true};mem.setlists.set(id,d);await put('setlists',id,d)}
       await put('meta','seedv',v)}catch(e){console.warn(e)}}
   return{
     async ready(){idb=await open();for(const n of ['songs','setlists','config'])mem[n]=await all(n);await seed();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}},
@@ -1045,7 +1045,7 @@ const LocalDB=(()=>{let idb,mem={songs:new Map(),setlists:new Map(),config:new M
     doc(path){const[n,id]=split(path);return{
       async set(d){const v=JSON.parse(JSON.stringify(d));await put(n,id,v);mem[n].set(id,v);emit(n);emit('doc:'+path)},
       async update(p){const v={...(mem[n].get(id)||{}),...JSON.parse(JSON.stringify(p))};delete v._seed;await put(n,id,v);mem[n].set(id,v);emit(n);emit('doc:'+path)},
-      async delete(){await put(n,id,undefined);mem[n].delete(id);if(n=='songs'){const d=new Set((await getMeta('deleted'))||[]);d.add(id);await put('meta','deleted',[...d])}emit(n);emit('doc:'+path)},
+      async delete(){await put(n,id,undefined);mem[n].delete(id);if(n=='songs'||n=='setlists'){const d=new Set((await getMeta('deleted'))||[]);d.add(n=='songs'?id:'set:'+id);await put('meta','deleted',[...d])}emit(n);emit('doc:'+path)},
       onSnapshot(cb){const k='doc:'+path,f=()=>{const v=mem[n].get(id);cb({exists:!!v,data:()=>v})};(subs[k]=subs[k]||[]).push(()=>f());setTimeout(f,0);return()=>{}}}}}})();
 /* ---------- datos ---------- */
 const txt=v=>typeof v=='string'?v:'';
