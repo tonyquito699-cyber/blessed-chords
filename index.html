@@ -405,11 +405,18 @@ function copy(t,ok){(navigator.clipboard?navigator.clipboard.writeText(t):Promis
 const GSVG='<svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.5h7.1c4.2-3.8 6.5-9.5 6.5-16.2z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7C8.1 41.1 15.5 46 24 46z"/><path fill="#FBBC05" d="M11.8 28.3c-.4-1.3-.7-2.7-.7-4.3s.3-3 .7-4.3V14H4.5C3 17 2 20.4 2 24s1 7 2.5 10l7.3-5.7z"/><path fill="#EA4335" d="M24 10.7c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3C34.9 4.2 29.9 2 24 2 15.5 2 8.1 6.9 4.5 14l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
 const gCard=q=>`<a class="gcard" href="${gUrl(q)}" target="_blank" rel="noopener"><span class="g">${GSVG}</span><span class="grow"><b>${q?`Buscar «${esc(q)}» en Google`:'Buscar canciones en Google'}</b><small>Se abre en tu navegador. Si la encuentras, cópiala y pégala aquí con “+ Agregar”.</small></span></a>`;
 /* ---------- lista principal ---------- */
-function filtered(){let a=all();const q=norm(S.q);if(S.onlyMine)a=a.filter(isMine);
+const sNorm=t=>norm(t).replace(/[^a-z0-9]+/g,' ').trim();
+const SIDX=new WeakMap();
+function sIdx(s){let c=SIDX.get(s);if(!c||c.src!==s.content){c={src:s.content,t:' '+sNorm(s.title)+' ',a:' '+sNorm(s.artist)+' ',b:' '+sNorm(String(s.content||'').replace(/\[[^\]]*\]/g,''))+' '};SIDX.set(s,c)}return c}
+function filtered(){let a=all();const q=sNorm(S.q);
+  if(q){const w=q.split(' '),ph=' '+q;
+    const r=[];for(const s of a){const x=sIdx(s),all3=x.t+x.a+x.b;if(!w.every(k=>all3.includes(k)))continue;
+      const sc=x.t.startsWith(ph)?-1:x.t.includes(ph)?0:w.every(k=>x.t.includes(k))?1:x.b.includes(ph)?2:3;r.push([sc,s])}
+    return r.sort((p,q2)=>p[0]-q2[0]||p[1].title.localeCompare(q2[1].title,'es')).map(p=>p[1])}
+  if(S.onlyMine)a=a.filter(isMine);
   if(S.tab=='nuevas')a=a.filter(isNew);
   if(S.onlyFav)a=a.filter(s=>P.favs.includes(s.id));
   if(S.genre)a=a.filter(s=>s.genre==S.genre);
-  if(q)a=a.filter(s=>norm(s.title+' '+s.artist+' '+s.content.replace(/\[[^\]]*\]/g,'')).includes(q));
   return[...a].sort(S.tab=='nuevas'?(x,y)=>(y.createdAt||0)-(x.createdAt||0):(x,y)=>x.title.localeCompare(y.title,'es'))}
 const row=(s,n)=>{const on=SEL.includes(s.id);return`<div class="row${S.song==s.id&&wide()?' on':''}" data-row="${esc(s.id)}">${n?`<span class="num">${n}</span>`:''}<button class="rb" data-id="${esc(s.id)}"><span class="grow"><span class="t">${esc(s.title)}</span>${isMine(s)?'<span class="new mine">Mía</span>':isNew(s)?'<span class="new">Nueva</span>':''}${P.favs.includes(s.id)?' <span class="star">★</span>':''}<br><span class="a">${esc([s.artist,s.genre].filter(Boolean).join(' · '))}</span></span><span class="key">${esc(keyInfo(s,steps(s.id)).label)}</span></button><button class="ck" data-ck="${esc(s.id)}" aria-pressed="${on}" aria-label="${on?'Quitar de':'Agregar a'} Mi lista: ${esc(s.title)}"><span>${on?'✓':'+'}</span></button></div>`};
 function chips(){const show=S.tab=='canciones'||S.tab=='nuevas';$('#chips').hidden=!show;if(!show)return;
@@ -475,7 +482,7 @@ function renderLista(m){const list=SEL.map(songById).filter(Boolean);
 function fmtDate(d){if(!d)return'Sin fecha';const x=new Date(d+'T12:00');return isNaN(x)?d:x.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}
 function setRow(s,i,n){return`<div class="row"><span class="num">${i+1}</span><button class="rb" data-id="${esc(s.id)}"><span class="grow"><span class="t">${esc(s.title)}</span><br><span class="a">${esc([s.artist,s.genre].filter(Boolean).join(' · '))}</span></span><span class="key">${esc(keyInfo(s,steps(s.id)).label)}</span></button><span class="ctl"><button class="ib" data-sup="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button class="ib" data-sdn="${i}" aria-label="Bajar" ${i<n-1?'':'disabled'}>↓</button><button class="ib" data-smeta="${i}" aria-label="Tono y nota" title="Tono y nota">♪</button><button class="ib" data-srnd="${i}" aria-label="Cambiar por otra al azar" title="Cambiar al azar">🎲</button><button class="ib del" data-srm="${i}" aria-label="Quitar">✕</button></span></div>`}
 function setResults(st){const q=norm(S.setQ||'');const box=$('#sres');if(!box)return;
-  const a=S.songs.filter(s=>!st.songIds.includes(s.id)&&(!q||norm(s.title+' '+s.artist+' '+s.genre).includes(q))).sort((x,y)=>x.title.localeCompare(y.title,'es')).slice(0,q?30:8);
+  const qw=sNorm(S.setQ||'').split(' ').filter(Boolean);const a=S.songs.filter(s=>{if(st.songIds.includes(s.id))return false;if(!qw.length)return true;const x=sIdx(s),t=x.t+x.a+' '+sNorm(s.genre)+' '+x.b;return qw.every(k=>t.includes(k))}).sort((x,y)=>x.title.localeCompare(y.title,'es')).slice(0,q?30:8);
   box.innerHTML=a.map(s=>`<div class="row"><button class="rb" data-sadd="${esc(s.id)}"><span class="grow"><span class="t">${esc(s.title)}</span><br><span class="a">${esc([s.artist,s.genre].filter(Boolean).join(' · '))}</span></span><span class="key">${esc(keyInfo(s,0).label)}</span></button><button class="ck" data-sadd="${esc(s.id)}" aria-label="Añadir ${esc(s.title)}"><span>+</span></button></div>`).join('')||'<p class="hint" style="padding:10px 0">No hay más canciones con esa palabra.</p>'}
 const pick=(arr,n,used)=>{const a=arr.filter(s=>!used.has(s.id));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const r=a.slice(0,n);r.forEach(s=>used.add(s.id));return r};
 function randomSet(used){used=used||new Set();const by=g=>S.songs.filter(s=>g.includes(s.genre));
@@ -1008,7 +1015,7 @@ function openEditor(s,pre){const e=s||pre||{title:'',artist:'',genre:'Alabanza',
 function openSetEditor(st,preset){const e=st?{...st,songIds:[...st.songIds]}:{name:'',date:new Date().toISOString().slice(0,10),songIds:preset?[...preset]:[]};
   const draw=()=>{const q=norm($('#aq')?.value||'');
     $('#sl').innerHTML=e.songIds.map((id,i)=>{const s=songById(id);return`<div class="pick"><b>${i+1}.</b><span>${esc(s?s.title:'(eliminada)')}</span><button type="button" class="ib" data-up="${i}" aria-label="Subir">↑</button><button type="button" class="ib" data-dn="${i}" aria-label="Bajar">↓</button><button type="button" class="ib" data-rm="${i}" aria-label="Quitar">✕</button></div>`}).join('')||'<p class="hint">Aún no hay canciones. Búscalas abajo y tócalas para agregarlas.</p>';
-    $('#al').innerHTML=S.songs.filter(s=>!e.songIds.includes(s.id)&&(!q||norm(s.title+' '+s.artist).includes(q))).sort((a,b)=>a.title.localeCompare(b.title,'es')).slice(0,40).map(s=>`<button type="button" class="row" data-add="${esc(s.id)}"><span class="grow"><span class="t">+ ${esc(s.title)}</span><br><span class="a">${esc(s.artist)}</span></span></button>`).join('')};
+    $('#al').innerHTML=S.songs.filter(s=>{if(e.songIds.includes(s.id))return false;const qw=sNorm(q).split(' ').filter(Boolean);if(!qw.length)return true;const x=sIdx(s),t=x.t+x.a+x.b;return qw.every(k=>t.includes(k))}).sort((a,b)=>a.title.localeCompare(b.title,'es')).slice(0,40).map(s=>`<button type="button" class="row" data-add="${esc(s.id)}"><span class="grow"><span class="t">+ ${esc(s.title)}</span><br><span class="a">${esc(s.artist)}</span></span></button>`).join('')};
   $('#ed').innerHTML=`<div class="bar"><div class="wrap"><button class="ib" id="ex" aria-label="Cerrar">✕</button><b style="flex:1">${st?'Editar repertorio':'Nuevo repertorio'}</b></div></div>
   <div class="wrap"><form class="ed" id="rf"><div class="two"><label class="f">Nombre *<input id="rN" required maxlength="80" placeholder="Culto de domingo" value="${esc(e.name)}"></label><label class="f">Fecha<input id="rD" type="date" value="${esc(e.date)}"></label></div>
   <div><b>Orden de los cantos</b><div id="sl"></div></div>
