@@ -527,7 +527,7 @@ function renderSets(m){
     const list=st.songIds.map(songById).filter(Boolean),ed=S.admin&&S.setEdit;
     m.innerHTML=`<div class="lhead"><button class="btn" id="sback">← Repertorios</button><h2 style="margin-top:14px">${esc(st.name)}</h2><p>${esc(fmtDate(st.date))} · ${list.length} canciones</p>
     <div class="btns">${ed?'<button class="btn pri" id="sdone">✓ Listo</button><button class="btn" id="sedit">Nombre y fecha</button>':`${list.length?'<button class="btn pri" id="splay">▶ Empezar</button><button class="btn" id="sall">+ Pasar a Mi lista</button><button class="btn" id="sproj">📽 Proyectar</button><button class="btn" id="spdf">⬇ PDF</button><button class="btn" id="swa">📲 Compartir</button>':''}${S.admin?'<button class="btn" id="smod">✎ Añadir o quitar</button>':''}`}</div></div>
-    ${ed?'<p class="hint" style="margin:4px 0 6px">Los cambios se guardan al instante y todo el coro los ve. 🎲 cambia una canción por otra del mismo género.</p>':''}
+    ${ed?'<p class="hint" style="margin:4px 0 6px">Los cambios se guardan al instante en este teléfono. 🎲 cambia una canción por otra del mismo género.</p>':''}
     <div class="${ed?'sed':''}">${(S._rs=st.id,list.map((s,i)=>{const mt=(st.meta||{})[s.id]||{};const nt=mt.note?`<p class="rnote">📝 ${esc(mt.note)}</p>`:'';return(ed?setRow(s,i,list.length):row(s,i+1))+nt}).join('')+(S._rs=null,''))||'<p class="empty"><b>Repertorio vacío</b>'+(S.admin&&!ed?'Toca “Añadir o quitar”.':'')+'</p>'}</div>
     ${ed?`<div class="addbox"><h3>Añadir canciones</h3><div class="btns" style="margin-bottom:8px"><button class="btn" id="srnd1">🎲 Añadir una al azar</button></div><label class="search sbox"><input id="sq" type="search" placeholder="Buscar canción para añadir" autocomplete="off" value="${esc(S.setQ||'')}"></label><div id="sres"></div></div>`:''}`;
     if(ed){setResults(st);$('#sq').oninput=e=>{S.setQ=e.target.value;setResults(st)}}
@@ -597,7 +597,7 @@ $('#reader').addEventListener('click',e=>{const b=e.target.closest('button');con
   case'opts':openOpts();break;
   case'proj':{const ids=ctxIds();project(ids.includes(s.id)?ids:[s.id],S.ctx&&S.ctx.name||'',s.id)}break;
   case'metro':openMetro(s);break;
-  case'fpin':saveMeta(S.ctx.setId,s.id,{t:P.tr[s.id]||0},'Tono fijado para todo el coro');break;
+  case'fpin':saveMeta(S.ctx.setId,s.id,{t:P.tr[s.id]||0},'Tono fijado para este repertorio');break;
   case'funpin':saveMeta(S.ctx.setId,s.id,{t:null},'El tono ya no está fijo');break;
   case'ftup':case'ftdn':{let v=((fixedT(s.id)||0)+(b.dataset.a=='ftup'?1:-1)+12)%12;if(v>6)v-=12;saveMeta(S.ctx.setId,s.id,{t:v});break}case'fit':setP('fit',!P.fit);if(P.fit)stopScroll();drawReader();$('#rbody').scrollTop=0;break;case'show':$('#reader').classList.remove('focus');break;case'top':$('#rbody').scrollTo({top:0,behavior:'smooth'});break;case'sp-':setP('speed',Math.max(1,P.speed-1));$('.rfoot .play small').textContent='vel. '+P.speed;break;case'sp+':setP('speed',Math.min(6,P.speed+1));$('.rfoot .play small').textContent='vel. '+P.speed;break;case'pdf':downloadPDF([s],s.title);break;case'play':toggleScroll();break}});
 /* gestos: deslizar para pasar de canción */
@@ -679,7 +679,7 @@ function openAddMenu(){const p=$('#bsp');
   p.innerHTML=`<div class="grab"></div><h3>Agregar una canción</h3><div class="menu">
   <a href="${gUrl(S.q)}" target="_blank" rel="noopener" data-m="g"><span class="ic">${GSVG}</span><span><b>Buscar en Google</b><small>Encuentra la letra o los acordes en internet</small></span></a>
   <button data-m="mine"><span class="ic">📋</span><span><b>Pegar una canción</b><small>Pega la letra (con acordes si quieres) y la verás como en el cancionero. Se guarda en este aparato.</small></span></button>
-  ${S.admin?'<button data-m="pub"><span class="ic">📣</span><span><b>Publicar para todo el coro</b><small>Solo tú (director) puedes hacerlo. Todos la verán al instante.</small></span></button>':''}
+  ${S.admin?'<button data-m="pub"><span class="ic">📣</span><span><b>Agregar al cancionero</b><small>Escríbela con acordes y queda guardada en este teléfono.</small></span></button>':''}
   </div><div class="acts"><button class="btn" data-m="close">Cerrar</button></div>`;
   $('#bs').hidden=false;
   p.onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(m=='g'){$('#bs').hidden=true;return}e.preventDefault();$('#bs').hidden=true;p.onclick=null;if(m=='mine')openMine();if(m=='pub')openEditor()}}
@@ -693,7 +693,7 @@ function openMine(s){const e=s||{title:'',artist:'',genre:'Alabanza',key:'',cont
    <label class="f">Género<select id="mG">${GENRES.map(g=>`<option ${g==e.genre?'selected':''}>${g}</option>`).join('')}</select></label>
    <label class="f">Tono<input id="mK" list="kl2" maxlength="8" placeholder="G, Em…" value="${esc(e.key)}"><datalist id="kl2">${KEYS.flatMap(k=>[k,k+'m']).map(k=>`<option value="${k}">`).join('')}</datalist></label></div>
    <label class="f">Letra y acordes *<textarea id="mC" required spellcheck="false" placeholder="Pega aquí la canción. Si los acordes vienen en la línea de arriba, se acomodan solos.">${esc(e.content)}</textarea></label>
-   <p class="hint">Esta canción se guarda solo en este celular o tablet, para ti. ${S.admin?'Como director, también puedes publicarla para todo el coro.':''}</p>
+   <p class="hint">Esta canción se guarda solo en este celular o tablet, para ti. ${S.admin?'También puedes agregarla al cancionero.':''}</p>
    <div class="btns"><button class="btn pri" type="submit">Guardar</button>${S.admin?'<button class="btn" type="button" id="mpub">📣 Publicar para el coro</button>':''}${s?'<button class="btn del" type="button" id="mdel">Eliminar</button>':''}</div>
   </form><div class="pv"><p class="meta">Así se verá</p><div class="sheet" id="mpv" style="font-size:17px"></div></div></div>`;
   const pv=()=>{$('#mpv').innerHTML=renderBody($('#mC').value,0,false)||'<p class="hint">Aquí verás cómo queda.</p>'};pv();
@@ -715,7 +715,7 @@ async function saveMeta(sid,songId,patch,msg){const st=S.sets.find(x=>x.id==sid)
   try{await S.db.doc('setlists/'+sid).set({name:st.name,date:st.date,songIds:st.songIds,meta,updatedAt:Date.now()})}catch(e2){return toast(errMsg(e2))}
   if(msg)toast(msg)}
 function openSetMeta(st,songId){const s=songById(songId);if(!s)return;const mt={...(st.meta||{})[songId]||{}};let t=typeof mt.t=='number'?mt.t:null;const p=$('#bsp');
-  const draw=()=>{const lbl=keyInfo(s,t||0).label;p.innerHTML=`<div class="grab"></div><h3>${esc(s.title)}</h3><p class="hint">Lo que pongas aquí lo ve todo el coro en este repertorio.</p>
+  const draw=()=>{const lbl=keyInfo(s,t||0).label;p.innerHTML=`<div class="grab"></div><h3>${esc(s.title)}</h3><p class="hint">Lo que pongas aquí se guarda en este repertorio.</p>
   <div class="opt"><span>Tono para el culto</span>${t==null?'<button class="btn" data-mm="fix">Fijar tono</button>':`<span class="stp"><button data-mm="dn" aria-label="Bajar">−</button><b>${esc(lbl)}</b><button data-mm="up" aria-label="Subir">+</button></span>`}</div>
   ${t!=null?'<div style="text-align:right;padding:6px 0"><button class="btn" data-mm="nofix">Sin tono fijo</button></div>':''}
   <label class="f" style="margin-top:12px">Nota para el coro<textarea id="mmnote" rows="3" maxlength="200" placeholder="Ej.: La canta el hno. Juan · repetir coro 2 veces" style="min-height:80px;font-family:inherit;white-space:normal">${esc(mt.note||'')}</textarea></label>
@@ -724,7 +724,7 @@ function openSetMeta(st,songId){const s=songById(songId);if(!s)return;const mt={
   p.onclick=e=>{const b=e.target.closest('[data-mm]');if(!b)return;const a=b.dataset.mm,note=$('#mmnote')?$('#mmnote').value:mt.note;mt.note=note;
     if(a=='fix')t=0;else if(a=='nofix')t=null;else if(a=='up'||a=='dn'){t=((t||0)+(a=='up'?1:-1)+12)%12;if(t>6)t-=12}
     else if(a=='cancel'){$('#bs').hidden=true;p.onclick=null;return}
-    else if(a=='save'){$('#bs').hidden=true;p.onclick=null;saveMeta(st.id,songId,{t,note:(note||'').trim()},'Guardado para todo el coro');return}
+    else if(a=='save'){$('#bs').hidden=true;p.onclick=null;saveMeta(st.id,songId,{t,note:(note||'').trim()},'Guardado');return}
     draw()}}
 function setText(st){S._rs=st.id;const lines=st.songIds.map(songById).filter(Boolean).map((s,i)=>{const mt=(st.meta||{})[s.id]||{};return`${i+1}. ${s.title} (${keyInfo(s,steps(s.id)).label})${mt.note?' — '+mt.note:''}`});S._rs=null;
   return`🎵 *${st.name}*\n${fmtDate(st.date)}\n\n${lines.join('\n')}\n\nVer letras y acordes en Blessed Chords:\n${APP_URL}`}
@@ -885,14 +885,13 @@ const byGenre=(a,b)=>{const ga=GENRES.indexOf(a.genre),gb=GENRES.indexOf(b.genre
 function openFiles(){const p=$('#bsp'),gs=GENRES.filter(g=>S.songs.some(s=>s.genre==g)),nLibre=S.songs.filter(s=>s.libre).length;
   p.innerHTML=`<div class="grab"></div><h3>Archivos del cancionero</h3><p class="hint">Descarga todo listo para imprimir o compartir, o sube canciones desde un archivo (Google Drive, USB o el teléfono).</p>
   <div class="menu">
-   <button data-f="code"><span class="ic">🔑</span><span><b>Código de editor</b><small>Para que tus cambios los vea todo el equipo al instante. Sin código solo se puede ver.</small></span></button>
    <button data-f="pdfall"><span class="ic">📕</span><span><b>Cancionero completo (PDF)</b><small>${all().length} canciones ordenadas por género, con índice y acordes (incluye Mis canciones)</small></span></button>
    <div style="border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--soft);display:grid;gap:8px"><b>📗 Un solo género (PDF)</b><span style="display:flex;gap:8px"><select id="fgen" style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px">${gs.map(g=>`<option>${g}</option>`).join('')}</select><button class="btn" data-f="pdfgen" style="min-height:42px">Descargar</button></span></div>
    <button data-f="pdfsets"><span class="ic">🎼</span><span><b>Todos los popurrís (PDF)</b><small>${S.sets.length} repertorios con su orden, tono fijo y notas</small></span></button>
    <button data-f="jsonall"><span class="ic">📦</span><span><b>Paquete para subir (.json)</b><small>Todas las canciones y repertorios en un archivo, para cargarlos en otro cancionero</small></span></button>
    <button data-f="check"><span class="ic">🩺</span><span><b>Revisar canciones</b><small>Busca letras cortas, acordes mal escritos, títulos repetidos y canciones sin acordes</small></span></button>
    <button data-f="jsonlibre"><span class="ic">🕊</span><span><b>Paquete de canciones libres (.json)</b><small>${nLibre} marcadas como libres (dominio público o con permiso): se pueden compartir con cualquier iglesia</small></span></button>
-   <label class="menu-file"><span class="ic">⬆</span><span><b>Subir canciones desde un archivo</b><small>Acepta cualquier PDF con letra y acordes (aunque traiga 500 o 1000 canciones), el paquete .json o archivos .txt. ${S.admin?'Se publican para todo el coro.':'Se guardan en este aparato (Mis canciones).'}</small></span><input type="file" id="fimp" accept="*/*" multiple hidden></label>
+   <label class="menu-file"><span class="ic">⬆</span><span><b>Subir canciones desde un archivo</b><small>Acepta cualquier PDF con letra y acordes (aunque traiga 500 o 1000 canciones), el paquete .json o archivos .txt. ${S.admin?'Se guardan en este teléfono.':'Se guardan en este aparato (Mis canciones).'}</small></span><input type="file" id="fimp" accept="*/*" multiple hidden></label>
   </div><div class="acts"><button class="btn" data-f="close">Cerrar</button></div>`;
   $('#bs').hidden=false;$('#fimp').onchange=e=>{$('#bs').hidden=true;importFiles([...e.target.files])};
   p.onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;if(f=='code'){$('#bs').hidden=true;p.onclick=null;LocalDB.codeMenu();return}if(f=='close'){$('#bs').hidden=true;p.onclick=null;return}
@@ -1011,7 +1010,7 @@ async function importFiles(files){if(!files.length)return;const items=[],sets=[]
       const name=S.sets.some(x=>x.name==st.name)?st.name+' (importado)':st.name;
       try{await S.db.doc('setlists/'+slug(name)+'-'+Math.random().toString(36).slice(2,6)).set({name,date:typeof st.date=='string'?st.date:'',songIds:ids,meta,updatedAt:Date.now()});ns++}catch(e){toast(errMsg(e));break}}}
     render();toast(`Listo: ${added} canciones nuevas${skipped?`, ${skipped} ya estaban`:''}${ns?`, ${ns} repertorios`:''}`)};
-  ask(`Se encontraron ${clean.length} canciones${sets.length&&S.admin?' y '+sets.length+' repertorios':''}. Las que ya existen (mismo título) no se duplican. ${S.admin?'Se publicarán para todo el coro.':'Se guardarán en este aparato.'}`,doIt,'Sí, subir')}
+  ask(`Se encontraron ${clean.length} canciones${sets.length&&S.admin?' y '+sets.length+' repertorios':''}. Las que ya existen (mismo título) no se duplican. ${S.admin?'Se guardarán en este teléfono.':'Se guardarán en este aparato.'}`,doIt,'Sí, subir')}
 
 function route(){const h=location.hash.slice(1);if(h.startsWith('c-')&&songById(h.slice(2))){if(S.song!=h.slice(2))openSong(h.slice(2))}else if(S.song)closeSong()}
 addEventListener('hashchange',route);
@@ -1043,12 +1042,12 @@ function openEditor(s,pre){const e=s||pre||{title:'',artist:'',genre:'Alabanza',
   $('#fC').oninput=pv;$('#fC').onpaste=()=>setTimeout(()=>{const t=$('#fC');if(needsConvert(t.value)){t.value=convert(t.value);pv();toast('Acomodé los acordes sobre la letra')}},0);
   $('#conv').onclick=()=>{const t=$('#fC');if(needsConvert(t.value)){t.value=convert(t.value);pv();toast('Listo, acordes acomodados')}else toast('No encontré líneas de solo acordes')};
   $('#ex').onclick=()=>{$('#ed').hidden=true};
-  if(s)$('#sdel').onclick=()=>ask(`¿Eliminar “${s.title}” del cancionero? Desaparecerá para todos.`,async()=>{try{await S.db.doc('songs/'+s.id).delete();$('#ed').hidden=true;location.hash='';closeSong();toast('Canción eliminada')}catch(er){toast(errMsg(er))}});
+  if(s)$('#sdel').onclick=()=>ask(`¿Eliminar “${s.title}” del cancionero? Se borrará de este teléfono.`,async()=>{try{await S.db.doc('songs/'+s.id).delete();$('#ed').hidden=true;location.hash='';closeSong();toast('Canción eliminada')}catch(er){toast(errMsg(er))}});
   $('#sf').onsubmit=async ev=>{ev.preventDefault();let c=$('#fC').value.replace(/\r/g,'');if(needsConvert(c))c=convert(c);
     const d={title:$('#fT').value.trim(),artist:$('#fA').value.trim(),genre:$('#fG').value,key:$('#fK').value.trim(),bpm:$('#fB').value?Number($('#fB').value):'',content:c.trimEnd(),yt:$('#fY').value.trim(),notes:$('#fN').value.trim(),libre:$('#fL').checked,createdAt:s?.createdAt||Date.now(),updatedAt:Date.now()};
     if(!d.title||!d.content.trim())return toast('Falta el título o la letra');
     const id=s?.id||slug(d.title)+'-'+Math.random().toString(36).slice(2,6);const btn=ev.submitter;if(btn)btn.disabled=true;
-    try{await S.db.doc('songs/'+id).set(d);$('#ed').hidden=true;toast(s?'Cambios guardados':'¡Canción publicada! Ya la ven todos.');if(s&&S.song==id)drawReader()}catch(er){toast(errMsg(er));if(btn)btn.disabled=false}};
+    try{await S.db.doc('songs/'+id).set(d);$('#ed').hidden=true;toast(s?'Cambios guardados':'¡Canción guardada!');if(s&&S.song==id)drawReader()}catch(er){toast(errMsg(er));if(btn)btn.disabled=false}};
   $('#ed').hidden=false;$('#ed').scrollTop=0}
 
 /* ---------- editor de repertorios ---------- */
@@ -1131,10 +1130,9 @@ const LocalDB=(()=>{let idb,mem={songs:new Map(),setlists:new Map(),config:new M
         try{await rpc('bc_set_code',{code:getCode(),new_code:nc});setCode(nc);toast('✓ Código cambiado. Dáselo a tu equipo.')}catch(e){toast(e.message)}}
       else if(a=='2'){setCode('');toast('Código quitado de este teléfono')}}
     else{try{await needCode()}catch(e){toast(e.message)}}}
-  const CLOUD=n=>n=='songs'||n=='setlists';
+  const CLOUD=n=>false;
   return{pull,codeMenu,
-    async ready(){idb=await open();for(const n of ['songs','setlists','config'])mem[n]=await all(n);await seed();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-      pull();setInterval(()=>{if(document.visibilityState=='visible')pull()},20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')pull()});addEventListener('online',()=>pull())},
+    async ready(){idb=await open();for(const n of ['songs','setlists','config'])mem[n]=await all(n);await seed();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}},
     collection:n=>({onSnapshot(cb){(subs[n]=subs[n]||[]).push(cb);setTimeout(()=>cb(snap(n)),0);return()=>{subs[n]=subs[n].filter(x=>x!=cb)}}}),
     doc(path){const[n,id]=split(path);return{
       async set(d){const v=JSON.parse(JSON.stringify(d));if(CLOUD(n)){const code=await needCode();await rpc('bc_put',{kind:n,doc_id:id,doc:clean(v),code})}await put(n,id,v);mem[n].set(id,v);emit(n);emit('doc:'+path)},
