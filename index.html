@@ -52,6 +52,15 @@ body.vivo #rbody{padding-bottom:140px}body.vivo .rfoot{bottom:58px!important}@me
 .lvjoin input{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:20px;letter-spacing:4px;color:inherit}
 .lvjoin .lvgo{min-height:48px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:700;padding:0 18px}
 .lvjoin small{opacity:.75}
+#lvmsg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);z-index:60;background:#ffcf5c;color:#1b1400;border-radius:20px;padding:14px 22px;box-shadow:0 10px 40px #000a;display:grid;gap:2px;text-align:center;max-width:92vw;transition:transform .3s}
+#lvmsg.on{transform:translate(-50%,0)}#lvmsg small{font-weight:700;opacity:.75}#lvmsg b{font-size:clamp(22px,5vw,40px);line-height:1.15}
+.lvav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lvav button{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:inherit;font-weight:700;font-size:15px;text-align:left;padding:0 12px}
+.lvpj{min-height:44px;border-radius:12px;border:1px dashed var(--line);background:transparent;color:inherit;font-weight:700}
+.chd{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.chd>div{display:grid;gap:6px}.gsv{color:var(--ink,currentColor)}
+#rbody b.ch{cursor:pointer;border-radius:6px}#rbody b.ch:active{background:var(--soft)}
+.strow{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;padding:6px 2px}.strow span{display:grid}.strow small{opacity:.7}.stk{border:1px solid var(--wine);color:var(--wine);border-radius:8px;padding:2px 8px;font-weight:700}
+.stbox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}.stbox div{background:var(--soft);border-radius:14px;padding:10px;display:grid;text-align:center}.stbox b{font-size:26px;color:var(--wine)}.stbox small{opacity:.75}
+.bsp h4{margin:16px 0 4px}
 .tbtn{border:1px solid #ffffff55;background:#ffffff1a;color:#fff;border-radius:12px;min-height:40px;padding:0 12px;font-weight:700;font-size:14px}
 .menu-file{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--wine);background:var(--soft);border-radius:16px;padding:14px 16px;cursor:pointer;min-height:64px}.menu-file b{display:block}.menu-file small{color:var(--mute);font-size:14px}.menu-file .ic{font-size:26px;width:34px;text-align:center}
 @media(max-width:430px){.tb .cnt,.tbtn .tl{display:none}}
@@ -347,7 +356,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const GENRES=['Adoración','Alabanza','Himno','Coro','Balada','Gospel','Tropical','Rock','Infantil','Navidad','Santa Cena','Otro'];
 const KEYS=['C','C#','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B'];
 const store={get(k,d){try{const v=localStorage.getItem('cn_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cn_'+k,JSON.stringify(v))}catch(e){}}};
-const P={latin:store.get('latin',false),chords:store.get('chords',true),size:store.get('size',19),favs:store.get('favs',[]),tr:store.get('tr',{}),speed:store.get('speed',2),fit:store.get('fit',false)};
+const P={latin:store.get('latin',false),chords:store.get('chords',true),size:store.get('size',19),favs:store.get('favs',[]),tr:store.get('tr',{}),speed:store.get('speed',2),fit:store.get('fit',false),adv:store.get('adv',false)};
 let SEL=store.get('sel',[]),SM=store.get('sm','plana');
 const S={songs:[],sets:[],q:'',genre:'',tab:'todas',admin:false,db:null,loaded:false,err:'',song:null,ctx:null,set:null};
 
@@ -622,13 +631,13 @@ $('#reader').addEventListener('click',e=>{const b=e.target.closest('button');con
 function openOpts(){const s=songById(S.song);const p=$('#bsp');
   p.innerHTML=`<div class="grab"></div><h3>Opciones de lectura</h3>
   <div class="opt"><span>Acordes en</span><span class="seg"><button data-o="nA" aria-pressed="${!P.latin}">C D E</button><button data-o="nL" aria-pressed="${P.latin}">Do Re Mi</button></span></div>
-  <div class="opt"><span>Ver acordes</span><span class="seg"><button data-o="c1" aria-pressed="${P.chords}">Sí</button><button data-o="c0" aria-pressed="${!P.chords}">Solo letra</button></span></div>
+  <div class="opt"><span>Nivel de acordes</span><span class="seg"><button data-o="aB" aria-pressed="${!P.adv}">Básico</button><button data-o="aA" aria-pressed="${!!P.adv}">Avanzado</button></span></div>${P.adv?'<p class="hint" style="margin:-4px 0 8px">Avanzado agrega novenas, séptimas mayores, menores 7 y suspendidos según el tono (sugerencia automática; los acordes ya escritos no se tocan). Toca cualquier acorde para ver cómo se toca.</p>':'<p class="hint" style="margin:-4px 0 8px">Toca cualquier acorde de la canción para ver cómo se toca en guitarra y piano.</p>'}<div class="opt"><span>Ver acordes</span><span class="seg"><button data-o="c1" aria-pressed="${P.chords}">Sí</button><button data-o="c0" aria-pressed="${!P.chords}">Solo letra</button></span></div>
   <div class="opt"><span>Tamaño de letra</span><span class="stp"><button data-o="f-" aria-label="Más pequeña">A−</button><b>${P.size}</b><button data-o="f+" aria-label="Más grande">A+</button></span></div>
   <div class="opt"><span>Velocidad al desplazar</span><span class="stp"><button data-o="v-" aria-label="Más lento">−</button><b>${P.speed}</b><button data-o="v+" aria-label="Más rápido">+</button></span></div>
   <div class="acts"><button class="btn" data-o="full">⛶ Pantalla</button>${s?'<button class="btn" data-o="proj">📽 Proyectar</button><button class="btn" data-o="pdf">⬇ Descargar PDF</button><button class="btn" data-o="copy">⧉ Copiar letra</button>':''}${s&&(S.admin||isMine(s))?'<button class="btn" data-o="edit">✎ Editar canción</button>':''}${s&&!isMine(s)?`<a class="btn" style="text-decoration:none;color:inherit;text-align:center" href="${gUrl(s.title)}" target="_blank" rel="noopener">🔎 Buscar en Google</a>`:''}${s?(S.cfg&&S.cfg.phone?`<a class="btn" style="text-decoration:none;color:inherit;text-align:center" href="${waLink(reportText(s),S.cfg.phone)}" target="_blank" rel="noopener">⚠ Reportar error</a>`:'<button class="btn" data-o="report">⚠ Reportar error</button>'):''}${S.admin?'<button class="btn" data-o="phone">⚙ WhatsApp del director</button>':''}<button class="btn pri" data-o="close">Listo</button></div>`;
   $('#bs').hidden=false}
 $('#bs').addEventListener('click',e=>{if(e.target.id=='bs'){$('#bs').hidden=true;return}const b=e.target.closest('button');if(!b)return;const s=songById(S.song);
-  switch(b.dataset.o){case'nA':setP('latin',false);break;case'nL':setP('latin',true);break;case'c1':setP('chords',true);break;case'c0':setP('chords',false);break;
+  switch(b.dataset.o){case'aB':setP('adv',false);break;case'aA':setP('adv',true);break;case'nA':setP('latin',false);break;case'nL':setP('latin',true);break;case'c1':setP('chords',true);break;case'c0':setP('chords',false);break;
   case'f-':setP('size',Math.max(14,P.size-2));break;case'f+':setP('size',Math.min(34,P.size+2));break;
   case'v-':setP('speed',Math.max(1,P.speed-1));break;case'v+':setP('speed',Math.min(6,P.speed+1));break;
   case'full':$('#bs').hidden=true;goFull();return;
@@ -897,6 +906,7 @@ const byGenre=(a,b)=>{const ga=GENRES.indexOf(a.genre),gb=GENRES.indexOf(b.genre
 function openFiles(){const p=$('#bsp'),gs=GENRES.filter(g=>S.songs.some(s=>s.genre==g)),nLibre=S.songs.filter(s=>s.libre).length;
   p.innerHTML=`<div class="grab"></div><h3>Archivos del cancionero</h3><p class="hint">Descarga todo listo para imprimir o compartir, o sube canciones desde un archivo (Google Drive, USB o el teléfono).</p>
   <div class="menu">
+   <button data-f="stats"><span class="ic">📊</span><span><b>Estadísticas</b><small>Canciones más usadas, recientes y las que hace tiempo no se cantan</small></span></button>
    <button data-f="pdfall"><span class="ic">📕</span><span><b>Cancionero completo (PDF)</b><small>${all().length} canciones ordenadas por género, con índice y acordes (incluye Mis canciones)</small></span></button>
    <div style="border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--soft);display:grid;gap:8px"><b>📗 Un solo género (PDF)</b><span style="display:flex;gap:8px"><select id="fgen" style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px">${gs.map(g=>`<option>${g}</option>`).join('')}</select><button class="btn" data-f="pdfgen" style="min-height:42px">Descargar</button></span></div>
    <button data-f="pdfsets"><span class="ic">🎼</span><span><b>Todos los popurrís (PDF)</b><small>${S.sets.length} repertorios con su orden, tono fijo y notas</small></span></button>
@@ -1185,6 +1195,9 @@ function lvScroll(){if(LV.role!='lead'||!LV.joined)return;const n=Date.now();cle
 /* lo que recibe cada músico */
 function lvOn(ev,p){
   if(LV.role=='lead'){if(ev=='hola'){LV.peers[p.id]=Date.now();lvBar();if(!p.quiet)lvState(true)}return}
+  if(ev=='fin'&&LV.role){toast('El director terminó la sesión en vivo');lvStop();return}
+  if(ev=='msg'){lvShowMsg(p.t||'');return}
+  if(LV.role=='proj')return lvOnProj(ev,p);
   if(LV.role!='follow')return;
   if(ev=='fin'){toast('El director terminó la sesión en vivo');lvStop();return}
   if(ev=='estado'){LV.st=p;if(!p.song){if(S.song){LV.applying=true;closeSong();LV.applying=false}return}
@@ -1199,27 +1212,28 @@ function lvApplyY(y){const b=$('#rbody');if(!b||typeof y!='number')return;const 
 function lvBar(){let b=$('#lvbar');
   if(!LV.role){if(b)b.remove();document.body.classList.remove('vivo');return}
   if(!b){b=document.createElement('div');b.id='lvbar';document.body.appendChild(b);
-    b.addEventListener('click',e=>{const x=e.target.closest('[data-lv]');if(!x)return;if(x.dataset.lv=='fin')lvStop();if(x.dataset.lv=='info')openLive()})}
+    b.addEventListener('click',e=>{const x=e.target.closest('[data-lv]');if(!x)return;if(x.dataset.lv=='fin')lvStop();if(x.dataset.lv=='info')openLive();if(x.dataset.lv=='av')openAvisos()})}
   document.body.classList.add('vivo');const n=Object.keys(LV.peers).length;
   const st=LV.joined?'':'<span class="lvw">conectando…</span>';
   b.innerHTML=LV.role=='lead'
-   ?`<button data-lv="info"><i class="lvd${LV.joined?'':' off'}"></i><b>EN VIVO</b> · código <b class="lvc">${esc(LV.code)}</b> · ${n} ${n==1?'conectado':'conectados'} ${st}</button><button data-lv="fin" class="lvx">Terminar</button>`
-   :`<button data-lv="info"><i class="lvd${LV.joined?'':' off'}"></i><b>SIGUIENDO</b> al director · ${esc(LV.code)} ${st}</button><button data-lv="fin" class="lvx">Salir</button>`}
+   ?`<button data-lv="info"><i class="lvd${LV.joined?'':' off'}"></i><b>EN VIVO</b> · código <b class="lvc">${esc(LV.code)}</b> · ${n} ${n==1?'conectado':'conectados'} ${st}</button><button data-lv="av" class="lvx">💬 Avisar</button><button data-lv="fin" class="lvx">Terminar</button>`
+   :`<button data-lv="info"><i class="lvd${LV.joined?'':' off'}"></i><b>${LV.role=='proj'?'PROYECTOR':'SIGUIENDO'}</b> al director · ${esc(LV.code)} ${st}</button><button data-lv="fin" class="lvx">Salir</button>`}
 /* ventana para empezar */
 function openLive(){const p=$('#bsp');
   if(LV.role){const n=Object.keys(LV.peers).length;p.innerHTML=`<div class="grab"></div><h3>${LV.role=='lead'?'Estás dirigiendo en vivo':'Estás siguiendo en vivo'}</h3>
-   ${LV.role=='lead'?`<p class="hint">Los músicos abren Blessed Chords, tocan <b>📡 En vivo → Unirme</b> y escriben este código:</p><div class="lvbig">${esc(LV.code)}</div><p class="hint">${n} ${n==1?'equipo conectado':'equipos conectados'}. Lo que abras, el tono que elijas y cómo deslices la letra se verá igual en todos.</p>`
-   :`<p class="hint">Código <b>${esc(LV.code)}</b>. Tu pantalla cambia sola cuando el director cambia de canción, de tono o desliza la letra.</p>`}
-   <div class="menu"><button data-l="fin"><span class="ic">⏹</span><span><b>${LV.role=='lead'?'Terminar la sesión':'Salir de la sesión'}</b></span></button><button data-l="close"><span class="ic">✓</span><span><b>Seguir</b></span></button></div>`}
+   ${LV.role=='lead'?`<p class="hint">Los músicos abren Blessed Chords, tocan <b>📡 En vivo → Unirme</b> y escriben este código:</p><div class="lvbig">${esc(LV.code)}</div><p class="hint">${n} ${n==1?'equipo conectado':'equipos conectados'}. Lo que abras, el tono que elijas y cómo deslices la letra se verá igual en todos. Si abres 📽 Proyectar, la pantalla del proyector avanza contigo.</p>`
+   :LV.role=='proj'?`<p class="hint">Código <b>${esc(LV.code)}</b>. Este equipo es la pantalla del proyector: muestra la letra de lo que abre el director. Si el director abre su proyector, las diapositivas avanzan igual que las suyas.</p>`:`<p class="hint">Código <b>${esc(LV.code)}</b>. Tu pantalla cambia sola cuando el director cambia de canción, de tono o desliza la letra.</p>`}
+   ${LV.role=='lead'?'<div class="menu" style="margin-bottom:10px"><button data-l="av"><span class="ic">💬</span><span><b>Avisar a los músicos</b><small>Repetimos coro, último coro, bajamos tono…</small></span></button></div>':''}<div class="menu"><button data-l="fin"><span class="ic">⏹</span><span><b>${LV.role=='lead'?'Terminar la sesión':'Salir de la sesión'}</b></span></button><button data-l="close"><span class="ic">✓</span><span><b>Seguir</b></span></button></div>`}
   else p.innerHTML=`<div class="grab"></div><h3>📡 Modo en vivo</h3><p class="hint">Un equipo dirige (tablet o laptop del director) y los demás se conectan con un código. Cuando el director cambia de canción, de tono o desliza la letra, cambia en todos.</p>
    <div class="menu"><button data-l="lead"><span class="ic">🎛️</span><span><b>Dirigir</b><small>Crear un código para que los músicos se unan</small></span></button></div>
-   <div class="lvjoin"><b>🎸 Unirme a una sesión</b><span style="display:flex;gap:8px"><input id="lvcode" inputmode="numeric" maxlength="4" placeholder="Código de 4 números" autocomplete="off"><button data-l="join" class="lvgo">Unirme</button></span><small>Necesitas internet. Si no tienes la canción en tu teléfono, igual la verás mientras dure la sesión.</small></div>`;
+   <div class="lvjoin"><b>🎸 Unirme a una sesión</b><span style="display:flex;gap:8px"><input id="lvcode" inputmode="numeric" maxlength="4" placeholder="Código de 4 números" autocomplete="off"><button data-l="join" class="lvgo">Unirme</button></span><button data-l="joinp" class="lvpj">📽 Unirme como pantalla del proyector</button><small>Necesitas internet. Si no tienes la canción en tu teléfono, igual la verás mientras dure la sesión.</small></div>`;
   $('#bs').hidden=false;
   p.onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l;const close=()=>{$('#bs').hidden=true;p.onclick=null};
     if(a=='close')return close();
     if(a=='fin'){lvStop();return close()}
+    if(a=='av'){openAvisos();return}
     if(a=='lead'){lvStart('lead',String(Math.floor(1000+Math.random()*9000)));openLive();return}
-    if(a=='join'){const c=($('#lvcode').value||'').replace(/\D/g,'');if(c.length!=4){toast('Escribe el código de 4 números');return}lvStart('follow',c);close();toast('Conectado. Tu pantalla seguirá al director.')}};
+    if(a=='join'||a=='joinp'){const c=($('#lvcode').value||'').replace(/\D/g,'');if(c.length!=4){toast('Escribe el código de 4 números');return}lvStart(a=='join'?'follow':'proj',c);close();toast(a=='join'?'Conectado. Tu pantalla seguirá al director.':'Pantalla del proyector conectada. Toca la pantalla para verla completa.')}};
   const i=$('#lvcode');if(i){i.addEventListener('keydown',e=>{if(e.key=='Enter')p.querySelector('[data-l=join]').click()})}}
 /* enganches con el lector */
 const lvRd=()=>document.body.classList.toggle('rdo',!$('#reader').hidden);
@@ -1229,6 +1243,97 @@ const lvRd=()=>document.body.classList.toggle('rdo',!$('#reader').hidden);
 document.addEventListener('scroll',e=>{if(e.target&&e.target.id=='rbody')lvScroll()},true);
 $('#vivo').addEventListener('click',openLive);
 {const v=store.get('vivo',null);if(v&&v.code&&Date.now()-v.t<6*3600e3)setTimeout(()=>lvStart(v.role,v.code),300)}
+
+/* ---------- en vivo: proyector y avisos del director ---------- */
+const lvSlim=s=>({id:s.id,title:s.title,artist:s.artist,key:s.key,content:s.content,bpm:s.bpm,notes:s.notes});
+function lvKeep(s){if(!S.songs.some(x=>x.id==s.id)&&!MINE.some(x=>x.id==s.id))LV.songs[s.id]={...s,genre:'',yt:'',libre:false,createdAt:0,vivo:true}}
+function lvPj(){if(LV.role!='lead'||!LV.joined||!PJ.open)return;const sl=PJ.slides[PJ.i];if(!sl)return;const f=PJ.slides.findIndex(x=>x.song.id==sl.song.id);
+  lvCast('pj',{song:lvSlim(sl.song),k:PJ.i-f,black:!!PJ.black,mode:PJ.mode,tr:steps(sl.song.id)})}
+function lvProjShow(song,k,black,mode){lvKeep(song);if(mode&&PJ.mode!=mode)PJ.mode=mode;
+  if(!PJ.open||PJ.ids.length!=1||PJ.ids[0]!=song.id){LV.applying=true;project([song.id],'',null);LV.applying=false}
+  else pjBuild(null);PJ.i=Math.max(0,Math.min(PJ.slides.length-1,k||0));PJ.black=!!black;drawProj()}
+function lvOnProj(ev,p){
+  if(ev=='estado'){if(!p.song)return;LV.tr[p.song.id]=p.tr||0;if(Date.now()-(LV.pjAt||0)<15000&&PJ.open)return;lvProjShow(p.song,Math.round((p.y||0)*0),false,null);return}
+  if(ev=='mover'){if(Date.now()-(LV.pjAt||0)<15000||!PJ.open||!PJ.ids.includes(p.id))return;const n=PJ.slides.length;const i=Math.max(1,Math.min(n-1,1+Math.round((p.y||0)*(n-2))));if(p.y<0.01&&PJ.i<=1)return;if(i!=PJ.i){PJ.i=i;drawProj()}return}
+  if(ev=='pj'){LV.pjAt=Date.now();LV.tr[p.song.id]=p.tr||0;lvProjShow(p.song,p.k,p.black,p.mode)}}
+let lvMsgT;function lvShowMsg(t){let m=$('#lvmsg');if(!m){m=document.createElement('div');m.id='lvmsg';m.addEventListener('click',()=>m.classList.remove('on'));document.body.appendChild(m)}
+  m.innerHTML=`<small>📣 Director</small><b>${esc(t)}</b>`;m.classList.add('on');try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}
+  clearTimeout(lvMsgT);lvMsgT=setTimeout(()=>m.classList.remove('on'),9000)}
+const LV_AVISOS=['🔁 Repetimos el coro','⏭ Último coro','🎸 Instrumental','⬇ Bajamos medio tono','⬆ Subimos medio tono','🐢 Más lento','🐇 Más rápido','🙏 Pausa: oración','🔚 Cerramos / final','👀 Atentos a mi seña'];
+function openAvisos(){const p=$('#bsp');p.innerHTML=`<div class="grab"></div><h3>💬 Avisar a los músicos</h3><p class="hint">El aviso aparece grande en todas las pantallas conectadas.</p>
+  <div class="lvav">${LV_AVISOS.map(a=>`<button data-av="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+  <div class="lvjoin" style="margin-top:12px"><b>✏️ Escribir otro aviso</b><span style="display:flex;gap:8px"><input id="lvtxt" maxlength="120" placeholder="Ej.: Hermana Ruth empieza sola" style="letter-spacing:0;font-size:16px"><button class="lvgo" data-av="__t">Enviar</button></span></div>
+  <div class="acts"><button class="btn pri" data-cx="1">Listo</button></div>`;$('#bs').hidden=false;
+  p.onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;let t=b.dataset.av;if(t=='__t'){t=($('#lvtxt').value||'').trim();if(!t)return toast('Escribe el aviso')}
+    if(!LV.joined)return toast('Sin conexión, intenta otra vez');lvCast('msg',{t});toast('Aviso enviado: '+t);$('#bs').hidden=true;p.onclick=null};
+  const i=$('#lvtxt');i.addEventListener('keydown',e=>{if(e.key=='Enter')p.querySelector('[data-av=__t]').click()})}
+
+/* ---------- acordes avanzados ---------- */
+let ADVK=null;
+function keyTonic(song){if(!song)return null;const p=parse(song.key||firstChord(song.content));if(!p)return null;return /^m(?!aj)/.test(p.suf)?(p.r.i+3)%12:p.r.i}
+const ADV_MAJ={0:'add9',5:'maj7',10:'add9',2:'7',4:'7',9:'7',3:'maj7',8:'maj7'},ADV_MIN={2:'m7',4:'m7',9:'m7',5:'m7',7:'m7',0:'m7'};
+function enrich(raw){if(ADVK==null)return raw;const t=String(raw).trim(),p=parse(t);if(!p||p.b)return raw;if(p.suf!==''&&p.suf!=='m')return raw;
+  const d=(p.r.i-ADVK+12)%12,n=(p.suf=='m'?ADV_MIN:ADV_MAJ)[d];if(!n)return raw;return t.slice(0,t.length-p.suf.length)+n}
+let NOADV=0;{const _tc=tc;tc=function(raw,st,flat){return _tc(P.adv&&!NOADV?enrich(raw):raw,st,flat)}}
+{const _k=keyInfo;keyInfo=function(...a){NOADV++;try{return _k.apply(this,a)}finally{NOADV--}}}
+{const _dr=drawReader;drawReader=function(...a){ADVK=keyTonic(songById(S.song));return _dr.apply(this,a)}}
+{const _dp=drawProj;drawProj=function(...a){const sl=PJ.slides[PJ.i];ADVK=sl?keyTonic(sl.song):null;const r=_dp.apply(this,a);try{lvPj()}catch(e){}return r}}
+{const _tp=toPlain;toPlain=function(song,...a){ADVK=keyTonic(song);return _tp(song,...a)}}
+/* ---------- diagramas de acordes ---------- */
+const QUAL=[[/^(maj7|M7|7M|Δ7?|ma7)$/,'maj7'],[/^(maj9|M9|Δ9)$/,'maj9'],[/^(m\(?maj7\)?|mM7|m7M|-M7)$/,'mmaj7'],[/^(m7b5|m7\(b5\)|ø7?|-7b5)$/,'m7b5'],[/^(dim7|°7|º7|o7)$/,'dim7'],[/^(dim|°|º|o)$/,'dim'],[/^(aug|\+|\+5|#5)$/,'aug'],
+ [/^(m9|-9|min9)$/,'m9'],[/^(m11|-11)$/,'m11'],[/^(m7|-7|min7)$/,'m7'],[/^(m6|-6)$/,'m6'],[/^(madd9|m\(add9\)|m2)$/,'madd9'],[/^(m|min|-)$/,'m'],[/^(7sus4?|7sus)$/,'7sus4'],[/^(sus2|2sus)$/,'sus2'],[/^(sus4?|4|\(4\))$/,'sus4'],[/^(add9|add2|2|\(9\)|add)$/,'add9'],[/^(6\/9|69)$/,'69'],
+ [/^(13|7\(13\))$/,'13'],[/^(11|7\(11\))$/,'11'],[/^(9|7\(9\))$/,'9'],[/^(7b9|7\(b9\))$/,'7b9'],[/^(7)$/,'7'],[/^(6)$/,'6'],[/^(5)$/,'5'],[/^(M|maj)?$/,'']];
+const IV={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],sus4:[0,5,7],sus2:[0,2,7],add9:[0,4,7,14],madd9:[0,3,7,14],'6':[0,4,7,9],m6:[0,3,7,9],'9':[0,4,7,10,14],m9:[0,3,7,10,14],maj9:[0,4,7,11,14],'11':[0,7,10,14,17],m11:[0,3,7,10,17],'13':[0,4,10,14,21],dim:[0,3,6],dim7:[0,3,6,9],aug:[0,4,8],'7sus4':[0,5,7,10],m7b5:[0,3,6,10],mmaj7:[0,3,7,11],'7b9':[0,4,7,10,13],'69':[0,4,9,14],'5':[0,7]};
+const QNAME={'':'mayor',m:'menor','7':'séptima',maj7:'séptima mayor',m7:'menor séptima',sus4:'suspendido 4ª',sus2:'suspendido 2ª',add9:'con novena',madd9:'menor con novena','6':'sexta',m6:'menor sexta','9':'novena',m9:'menor novena',maj9:'novena mayor','11':'oncena',m11:'menor oncena','13':'trecena',dim:'disminuido',dim7:'disminuido séptima',aug:'aumentado','7sus4':'séptima sus 4',m7b5:'semidisminuido',mmaj7:'menor 7ª mayor','7b9':'séptima b9','69':'sexta novena','5':'quinta (power)'};
+const EF={'':[0,2,2,1,0,0],m:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],maj7:[0,'x',1,1,0,'x'],m7:[0,2,0,0,0,0],sus4:[0,2,2,2,0,0],sus2:[0,2,4,4,0,0],add9:[0,2,4,1,0,0],'6':[0,2,2,1,2,0],m6:[0,2,2,0,2,0],'9':[0,2,0,1,0,2],m9:[0,2,0,0,0,2],'13':[0,'x',0,1,2,0],dim:[0,1,2,0,'x','x'],dim7:[0,1,2,0,2,0],aug:[0,3,2,1,1,0],'7sus4':[0,2,0,2,0,0],'11':[0,2,0,2,0,0],m7b5:[0,1,0,0,'x','x'],mmaj7:[0,2,1,0,0,0],madd9:[0,2,4,0,0,0],'5':[0,2,2,'x','x','x'],m11:[0,0,0,0,0,0]};
+const AF={'':['x',0,2,2,2,0],m:['x',0,2,2,1,0],'7':['x',0,2,0,2,0],maj7:['x',0,2,1,2,0],m7:['x',0,2,0,1,0],sus4:['x',0,2,2,3,0],sus2:['x',0,2,2,0,0],add9:['x',0,2,4,2,0],'6':['x',0,2,2,2,2],m6:['x',0,2,2,1,2],'9':['x',0,-1,0,0,0],m9:['x',0,-2,0,0,'x'],maj9:['x',0,-1,1,0,'x'],'13':['x',0,-1,0,2,2],dim:['x',0,1,2,1,'x'],dim7:['x',0,1,-1,1,'x'],aug:['x',0,3,2,2,1],'7sus4':['x',0,2,0,3,0],'11':['x',0,0,0,1,0],m7b5:['x',0,1,0,1,'x'],mmaj7:['x',0,2,1,1,0],'7b9':['x',0,-1,0,-1,'x'],'69':['x',0,-1,-1,0,0],madd9:['x',0,2,4,1,0],'5':['x',0,2,2,'x','x'],m11:['x',0,0,0,1,1]};
+const OPEN={C:['x',3,2,0,1,0],Cmaj7:['x',3,2,0,0,0],C7:['x',3,2,3,1,0],Cadd9:['x',3,2,0,3,0],Csus2:['x',3,0,0,1,'x'],D:['x','x',0,2,3,2],Dm:['x','x',0,2,3,1],D7:['x','x',0,2,1,2],Dm7:['x','x',0,2,1,1],Dmaj7:['x','x',0,2,2,2],Dsus4:['x','x',0,2,3,3],Dsus2:['x','x',0,2,3,0],Dadd9:['x','x',0,2,3,0],E:[0,2,2,1,0,0],Em:[0,2,2,0,0,0],E7:[0,2,0,1,0,0],Em7:[0,2,0,0,0,0],Esus4:[0,2,2,2,0,0],
+ G:[3,2,0,0,0,3],G7:[3,2,0,0,0,1],Gmaj7:[3,2,0,0,0,2],Gadd9:[3,0,0,2,0,3],Gsus4:[3,3,0,0,1,3],G6:[3,2,0,0,0,0],A:['x',0,2,2,2,0],Am:['x',0,2,2,1,0],A7:['x',0,2,0,2,0],Am7:['x',0,2,0,1,0],Amaj7:['x',0,2,1,2,0],Asus4:['x',0,2,2,3,0],Asus2:['x',0,2,2,0,0],Aadd9:['x',0,2,4,2,0],Fmaj7:['x','x',3,2,1,0],B7:['x',2,1,2,0,2],Bm7:['x',2,0,2,0,2],Em9:[0,2,0,0,0,2],Am9:['x',0,2,4,1,3]};
+function chordInfo(txt){const t=String(txt).trim(),m=t.match(CH);if(!m)return null;const r=root(m[1]);if(!r)return null;const suf=m[2].replace(/[()]/g,s=>s);let q=null;for(const[re,n]of QUAL)if(re.test(suf)){q=n;break}
+  if(q==null){const s2=suf.replace(/\(.*\)$/,'');for(const[re,n]of QUAL)if(re.test(s2)){q=n;break}}if(q==null)q=/^m/.test(suf)?'m':'';return{r,q,b:m[3]?root(m[3]):null,suf}}
+function guitarShape(ci){const nm=SH[ci.r.i],fn=FL[ci.r.i];const o=OPEN[nm+ci.q]||OPEN[fn+ci.q];const cands=[];if(o)cands.push(o);
+  const mk=(sh,base)=>{if(!sh)return;const nums=sh.filter(v=>v!=='x');let r=base;if(r+Math.min(...nums)<0)r+=12;if(r==0&&Math.min(...nums)<0)r+=12;cands.push(sh.map(v=>v==='x'?'x':v+r))};
+  const qq=EF[ci.q]?ci.q:(ci.q=='maj9'?'maj7':ci.q=='7b9'?'7':ci.q=='69'?'6':ci.q);mk(EF[qq],(ci.r.i-4+12)%12);mk(AF[ci.q]||AF[qq],(ci.r.i-9+12)%12);
+  const score=f=>{const n=f.filter(v=>v!=='x');return Math.max(...n)+(f===o?-3:0)};cands.sort((a,b)=>score(a)-score(b));return cands[0]||null}
+function guitarSvg(f){if(!f)return'<p class="hint">Sin diagrama para este acorde.</p>';const nums=f.filter(v=>v!=='x'&&v>0),mx=Math.max(0,...nums),mn=nums.length?Math.min(...nums):1;const base=mx<=4?1:mn;
+  const W=170,H=200,x0=25,y0=34,sw=24,fh=32;let g=`<svg viewBox="0 0 ${W} ${H}" width="170" height="200" class="gsv">`;
+  g+=base==1?`<rect x="${x0}" y="${y0-4}" width="${sw*5}" height="5" fill="currentColor"/>`:`<text x="${x0-8}" y="${y0+fh/2+5}" font-size="14" text-anchor="end" fill="currentColor">${base}</text>`;
+  for(let i=0;i<=4;i++)g+=`<line x1="${x0}" x2="${x0+sw*5}" y1="${y0+i*fh}" y2="${y0+i*fh}" stroke="currentColor" stroke-opacity=".5"/>`;
+  for(let s=0;s<6;s++)g+=`<line x1="${x0+s*sw}" x2="${x0+s*sw}" y1="${y0}" y2="${y0+fh*4}" stroke="currentColor" stroke-opacity=".7"/>`;
+  const fr=f.filter(v=>v!=='x'&&v>0);const bar=base>1||fr.length>4?Math.min(...fr):0;
+  if(bar){const ss=f.map((v,i)=>v===bar?i:-1).filter(i=>i>=0);if(ss.length>=2){const a=ss[0],b=ss[ss.length-1],y=y0+(bar-base+.5)*fh;g+=`<rect x="${x0+a*sw-9}" y="${y-9}" width="${(b-a)*sw+18}" height="18" rx="9" fill="var(--wine)"/>`}}
+  f.forEach((v,s)=>{const x=x0+s*sw;if(v==='x')g+=`<text x="${x}" y="${y0-12}" font-size="14" text-anchor="middle" fill="currentColor">✕</text>`;else if(v===0)g+=`<circle cx="${x}" cy="${y0-16}" r="6" fill="none" stroke="currentColor" stroke-width="2"/>`;else if(v-base<5){g+=`<circle cx="${x}" cy="${y0+(v-base+.5)*fh}" r="9" fill="var(--wine)"/>`}});
+  return g+'</svg>'}
+function pianoSvg(ci){const iv=IV[ci.q]||IV[''],notes=new Set(iv.map(x=>(ci.r.i+x)%12)),bass=ci.b?ci.b.i:ci.r.i;const wk=[0,2,4,5,7,9,11],bk=[[1,0],[3,1],[6,3],[8,4],[10,5]];const w=22,h=96;let g=`<svg viewBox="0 0 ${w*14+2} ${h+2}" class="psv" width="100%">`;
+  for(let o=0;o<2;o++)wk.forEach((n,j)=>{const on=notes.has(n)&&(o==0?n>=ci.r.i||true:true);const x=1+(o*7+j)*w;const hl=notes.has(n),b=n==bass&&o==0;g+=`<rect x="${x}" y="1" width="${w}" height="${h}" rx="3" fill="${hl?(b?'#ffcf5c':'var(--wine)'):'#fff'}" stroke="#333"/>`});
+  for(let o=0;o<2;o++)bk.forEach(([n,j])=>{const x=1+(o*7+j+1)*w-7;const hl=notes.has(n),b=n==bass&&o==0;g+=`<rect x="${x}" y="1" width="14" height="${h*.6}" rx="2" fill="${hl?(b?'#ffcf5c':'var(--wine)'):'#222'}" stroke="#111"/>`});
+  return g+'</svg>'}
+function openChord(txt){const ci=chordInfo(txt);if(!ci)return;const p=$('#bsp');const nmN=i=>{const s=SH[i];return P.latin?LAT[s[0]]+s.slice(1):s};
+  const notes=(IV[ci.q]||IV['']).map(x=>nmN((ci.r.i+x)%12));const f=guitarShape(ci);
+  p.innerHTML=`<div class="grab"></div><h3 style="display:flex;align-items:baseline;gap:10px"><span style="font-size:32px;color:var(--wine)">${esc(String(txt).trim())}</span><small style="opacity:.7;font-weight:600">${esc(nmN(ci.r.i)+' '+(QNAME[ci.q]||''))}${ci.b?' · bajo en '+esc(nmN(ci.b.i)):''}</small></h3>
+   <div class="chd"><div><b>🎸 Guitarra</b>${guitarSvg(f)}</div><div style="flex:1;min-width:220px"><b>🎹 Piano</b>${pianoSvg(ci)}<p class="hint" style="margin-top:8px">Notas: <b>${esc(notes.join(' – '))}</b>${ci.b?'<br>Bajo (amarillo): <b>'+esc(nmN(ci.b.i))+'</b>':''}</p></div></div>
+   <div class="acts"><button class="btn pri" data-cx="1">Listo</button></div>`;
+  $('#bs').hidden=false}
+document.addEventListener('click',e=>{const c=e.target.closest('#rbody b.ch, #proj b.ch');if(!c)return;const t=c.textContent.trim();if(!t||!chordInfo(t))return;e.stopPropagation();e.preventDefault();openChord(t)},true);
+$('#bsp').addEventListener('click',e=>{if(e.target.closest('[data-cx]'))$('#bs').hidden=true});
+/* ---------- estadísticas ---------- */
+function statHit(id){if(!id||String(id).startsWith('vivo'))return;const st=store.get('stats',{}),d=new Date().toISOString().slice(0,10),x=st[id]||{n:0,days:[]};x.n++;x.last=Date.now();if(!x.days.includes(d))x.days=[...x.days.slice(-59),d];st[id]=x;store.set('stats',st)}
+{const _o=openSong;let lastHit='';openSong=function(id){_o(id);if(id!==lastHit){lastHit=id;statHit(id)}}}
+function openStats(){const st=store.get('stats',{}),p=$('#bsp'),ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?'hoy':d==1?'ayer':'hace '+d+' días'};
+  const rows=Object.entries(st).map(([id,x])=>({s:songById(id),x})).filter(r=>r.s&&!r.s.vivo);
+  const top=[...rows].sort((a,b)=>b.x.days.length-a.x.days.length||b.x.n-a.x.n).slice(0,15),rec=[...rows].sort((a,b)=>b.x.last-a.x.last).slice(0,10);
+  const used=new Set(rows.map(r=>r.s.id)),never=all().filter(s=>!used.has(s.id)).length,old=rows.filter(r=>Date.now()-r.x.last>60*864e5).sort((a,b)=>a.x.last-b.x.last).slice(0,10);
+  const li=(r,extra)=>`<button class="strow" data-st="${esc(r.s.id)}"><span><b>${esc(r.s.title)}</b><small>${extra}</small></span><span class="stk">${esc(keyInfo(r.s,0).label)}</span></button>`;
+  p.innerHTML=`<div class="grab"></div><h3>📊 Estadísticas</h3><p class="hint">Cuenta las canciones que se abren en este aparato (un uso por día).</p>
+   <div class="stbox"><div><b>${rows.length}</b><small>canciones usadas</small></div><div><b>${rows.reduce((a,r)=>a+r.x.days.length,0)}</b><small>usos en total</small></div><div><b>${never}</b><small>nunca abiertas</small></div></div>
+   ${top.length?`<h4>🏆 Más usadas</h4>${top.map((r,i)=>li(r,(i+1)+'º · '+r.x.days.length+(r.x.days.length==1?' día':' días')+' · última vez '+ago(r.x.last))).join('')}`:'<p class="hint">Todavía no hay datos. Abre canciones y aquí verás cuáles usan más.</p>'}
+   ${rec.length?`<h4>🕒 Usadas recientemente</h4>${rec.map(r=>li(r,ago(r.x.last))).join('')}`:''}
+   ${old.length?`<h4>💤 Hace tiempo que no se cantan</h4>${old.map(r=>li(r,'última vez '+ago(r.x.last))).join('')}`:''}
+   <div class="acts">${rows.length?'<button class="btn" data-st0="1">Borrar estadísticas</button>':''}<button class="btn pri" data-cx="1">Listo</button></div>`;
+  $('#bs').hidden=false;
+  p.onclick=e=>{const r=e.target.closest('[data-st]');if(r){$('#bs').hidden=true;p.onclick=null;openSong(r.dataset.st);return}
+    if(e.target.closest('[data-st0]')){if(confirm('¿Borrar las estadísticas de este aparato?')){store.set('stats',{});openStats()}}}}
+$('#bsp').addEventListener('click',e=>{const b=e.target.closest('[data-f=stats]');if(b){e.stopPropagation();openStats()}},true);
 
 /* ---------- datos ---------- */
 const txt=v=>typeof v=='string'?v:'';
